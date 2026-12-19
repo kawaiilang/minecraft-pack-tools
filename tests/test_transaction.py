@@ -584,6 +584,24 @@ class PackTransactionTests(PackTestCase):
         with self.assertRaises(FileNotFoundError):
             validate_pack(self.root, "mod", settings=TEST_SETTINGS)
 
+    def test_archive_sha1_mismatch_prevents_publication(self) -> None:
+        before = tree_snapshot(self.root)
+        version = self.versions[0]
+        artifact = version.files[0]
+        # Keep SHA-512 and size intact. Only the fetched SHA-1 differs from the export.
+        changed = replace(artifact, hashes={**artifact.hashes, "sha1": "0" * 40})
+        self.versions[0] = replace(version, files=[changed])
+        with self.assertRaisesRegex(ValueError, "Artifact provenance mismatch"):
+            transact(
+                self.root,
+                [],
+                runner,
+                self.fetch,
+                fabric_fetcher=self.fetch_fabric,
+                settings=TEST_SETTINGS,
+            )
+        self.assertEqual(tree_snapshot(self.root), before)
+
     def test_invalid_archive_and_metadata_path_never_publish(self) -> None:
         before = tree_snapshot(self.root)
 

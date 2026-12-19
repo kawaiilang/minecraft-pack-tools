@@ -40,6 +40,11 @@ def fabric_mod(
     return FabricMod(name, version, "*", aliases or [], {}, {}, {}, [])
 
 
+def _fixture_sha1(name: str) -> str:
+    # Simulate the SHA-1 field shared by the snapshot and mrpack manifest.
+    return hashlib.sha1(name.encode(), usedforsecurity=False).hexdigest()
+
+
 def fixture(
     root: Path,
     sides: tuple[str, ...] = ("client", "server", "both"),
@@ -54,7 +59,7 @@ def fixture(
         filename = f"{side}-{release}.jar"
         version = release + side
         sha512 = hashlib.sha512(side.encode()).hexdigest()
-        sha1 = hashlib.sha1(side.encode()).hexdigest()
+        sha1 = _fixture_sha1(side)
         url = f"https://cdn.modrinth.com/data/{side}/versions/{version}/{filename}"
         path = f"mods/{side}.pw.toml"
         write_toml(
@@ -152,9 +157,7 @@ def export(root: Path) -> None:
                 "downloads": [download["url"]],
                 "hashes": {
                     "sha512": download["hash"],
-                    "sha1": hashlib.sha1(
-                        path.stem.removesuffix(".pw").encode()
-                    ).hexdigest(),
+                    "sha1": _fixture_sha1(path.stem.removesuffix(".pw")),
                 },
                 "fileSize": 10,
                 "env": {
