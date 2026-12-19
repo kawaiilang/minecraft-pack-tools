@@ -38,4 +38,4 @@ CLI・GUI 入力、環境、packwiz TOML、保存済み Modrinth JSON、ポリ�
 
 tests/fixtures/minecraft_pack_fixture.py、一時的な合成パック、注入 runner/fetcher を用いる。正常・拒否入力（欠落・型違い、重複・不正な関係）、client/server の区別、公開前失敗、外部編集、交換失敗時に原本が保持されることを試験する。共有ロジックの変更ではオンライン公開・オフライン受理の両契約を確認する。該当する場合は想定外の書き込み・通信がないこととリファクタリング前後の出力一致を試験する。既存試験と追加提案を分け、実パックを更新しない。
 
-Ruff py312 の E/F/I/ANN/UP/B と既存ファイル別例外（GUI の ANN/E402、GUI 試験の ANN を含む）を維持する。pyrightconfig.json の strict・Python 3.12、ヘッドレスのソース・試験・fixture の明示的 include を保つ（gui.py と test_gui.py は現時点の対象外）。関係する新規モジュール・試験を include およびパッケージ・lint 入力に加える。対象外を広げたりエラーを抑制したりせず、Ruff ANN だけで型正当性が証明されると主張しない。GTK の動的連携は狭い境界に置き、GTK に依存しない新規ロジックを strict の対象とする。[Nix の検査](nix-jp.md) を使う。
+Ruff の `py312`、`E/F/I/ANN/UP/B` と [採用した S 規則](ci-jp.md) を維持する。`E501` の除外と GTK の例外（gui.py の `ANN/E402`、test_gui.py の `ANN`）を保つ。GTK の両ファイルも Ruff で検査する。Pyright は Python 3.12 の strict とし、ヘッドレスのソース・試験・fixture の明示的な include を維持する。新しいファイルを該当する型検査・パッケージ・lint・試験の入力に加える。対象外を広げたりエラーを抑制したりせず、Ruff ANN だけで型正当性が証明されると主張しない。GTK の動的連携は狭い境界に置き、GTK に依存しない新規ロジックを strict の対象とする。パッケージ構成は [Nix の指針](nix-jp.md) を参照する。
