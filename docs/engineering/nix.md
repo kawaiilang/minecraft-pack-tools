@@ -16,24 +16,18 @@ Use simple function parameters for this API. Derive values from one source when 
 
 ## 3. Verification
 
-From the repository root, in the development shell (nix develop), relevant existing checks can be selected:
+See [CI and local checks](ci.md) for each `checks.<system>` target, the full `nix flake check` command and the separate Ubuntu install test. Building `default` alone covers only the combined package. For direct Nix and workflow linting, run the following from the repository root inside `nix develop --no-update-lock-file`.
 
-```sh
-ruff check --no-cache src tests
-ruff format --check --no-cache src tests
-pyright --project pyrightconfig.json --pythonpath "$(command -v python3)"
-PYTHONPATH=src:tests:tests/fixtures python3 -m unittest -v test_cli test_i18n test_fabric test_transaction
-nixfmt --check flake.nix
-statix check .
-deadnix --fail .
-actionlint .github/workflows/*.yml
-zizmor --offline .github
+```bash
+(
+  set -e
+  find . -name '*.nix' -type f -exec nixfmt --check {} +
+  statix check .
+  deadnix --fail .
+  find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) \
+    -exec actionlint -shellcheck "$(command -v shellcheck)" {} +
+  zizmor --offline .github
+)
 ```
 
-Use nix fmt for intentional Nix formatting. [flake.nix](../../flake.nix) defines `checks.<system>.default`, validated-pack (synthetic offline fixture), unit-tests, gui-test (GTK/Xvfb), lint-python (Ruff and Pyright), lint-nix and lint-workflows (actionlint with shellcheck, zizmor). Preserve each; the default package alone is not the full gate.
-
-```sh
-nix flake check --no-update-lock-file --print-build-logs
-```
-
-Run only applicable checks for authorized implementation/verification; documentation-only work may use link, translation-parity and diff checks with builds explicitly not run. [CI](../../.github/workflows/ci.yml) additionally installs the package on Ubuntu and tests all three entry points, headless suite and Xvfb GUI, and checks Nix on both architectures. Do not use a live pack; leave any external-pack scenario unverified unless separately authorized and appropriately isolated. Use synthetic packs for Nix/offline and transaction tests. Record exact SHA, platform, commands, results, skipped checks and reasons; separate local checks, CI and real-world verification, and never treat a skipped check as a pass.
+Use `nix fmt` for intentional formatting. Keep synthetic pack validation offline and use temporary fixtures for transactions. Leave external packs untested unless separately authorized and isolated. Documentation-only changes may use link, translation and diff checks. Report any skipped builds and the reason.

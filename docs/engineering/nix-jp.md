@@ -16,24 +16,18 @@ lib.mkValidatedPack { pkgs, pack, kind ? "mod", javaVersion, policy ? null, name
 
 ## 3. 検証
 
-リポジトリルートの開発シェル（nix develop）で、関係する既存検査を選択できる。
+各 `checks.<system>` の対象、全体検査の `nix flake check` コマンド、Ubuntu での個別のインストール試験は [CI とローカル検査](ci-jp.md) を参照する。`default` 単体のビルドで確認できるのは統合パッケージのみ。Nix とワークフローの lint を直接実行するには、リポジトリルートで `nix develop --no-update-lock-file` に入って以下を実行する。
 
-```sh
-ruff check --no-cache src tests
-ruff format --check --no-cache src tests
-pyright --project pyrightconfig.json --pythonpath "$(command -v python3)"
-PYTHONPATH=src:tests:tests/fixtures python3 -m unittest -v test_cli test_i18n test_fabric test_transaction
-nixfmt --check flake.nix
-statix check .
-deadnix --fail .
-actionlint .github/workflows/*.yml
-zizmor --offline .github
+```bash
+(
+  set -e
+  find . -name '*.nix' -type f -exec nixfmt --check {} +
+  statix check .
+  deadnix --fail .
+  find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) \
+    -exec actionlint -shellcheck "$(command -v shellcheck)" {} +
+  zizmor --offline .github
+)
 ```
 
-意図的な Nix 整形には nix fmt を使う。[flake.nix](../../flake.nix) は `checks.<system>.default`、validated-pack（合成オフライン fixture）、unit-tests、gui-test（GTK/Xvfb）、lint-python（Ruff と Pyright）、lint-nix、lint-workflows（shellcheck を使う actionlint、zizmor）を定義する。それぞれを維持し、default パッケージ単体を全体ゲートとみなさない。
-
-```sh
-nix flake check --no-update-lock-file --print-build-logs
-```
-
-承認された実装・検証に必要な検査のみを実行する。文書のみの変更ならリンク・日英の一致・差分を確認し、ビルド未実行を明記できる。[CI](../../.github/workflows/ci.yml) ではさらに Ubuntu にインストールして三つの入口、ヘッドレス試験群、Xvfb GUI を試験し、Nix の両アーキテクチャを検査する。実パックは使わず、別途承認され適切に隔離されない限り外部パックのシナリオは未確認とする。Nix・オフライン・トランザクション試験は合成パックを使う。正確な SHA、プラットフォーム、コマンド、結果、未実行検査と理由を記録し、ローカル検査・CI・実環境検証を区別する。未検査は合格としない。
+意図的に整形するときは `nix fmt` を使う。合成パックの検証はオフラインのまま保ち、トランザクション試験は一時 fixture で行う。実パックは別途承認され適切に隔離されない限り未確認とする。文書だけの変更ではリンク・日英の一致・差分の確認を選べる。実行しなかったビルドとその理由も報告する。

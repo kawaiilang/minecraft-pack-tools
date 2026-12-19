@@ -77,19 +77,15 @@ GUI は英語（`en`）・日本語（`ja`）に対応しており、`src/minecr
 
 ## 開発・テスト
 
-リポジトリのルートで開発シェルに入ると、`tomli-w` 入りの Python と、Python・Nix・ワークフローの lint ツールを使えます。たとえば、GUI を使わない単体テストを直接実行できます。
+リポジトリのルートで、Xvfb 上の GTK4 テストを含むローカルの全検査を実行できます。
 
 ```bash
-nix develop
-PYTHONPATH=src:tests:tests/fixtures python3 -m unittest -v test_cli test_i18n test_fabric test_transaction
+nix flake check --no-update-lock-file --print-build-logs
 ```
 
-Nix ファイルを整形し、Xvfb 上の GTK4 テストを含む全チェックを実行するには、次のコマンドを使います。
-
-```bash
-nix fmt
-nix flake check
-```
+`nix develop --no-update-lock-file` で `tomli-w` 入りの Python と lint ツールを使えます。
+個別検査、ヘッドレス試験、Ubuntu での配布物の試験は [CI とローカル検査](docs/engineering/ci-jp.md) を参照してください。
+設計とレビューの指針は [Python](docs/engineering/python-jp.md) と [Nix](docs/engineering/nix-jp.md) にまとめています。
 
 ## ライセンス
 

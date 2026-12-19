@@ -77,21 +77,15 @@ Available outputs:
 
 ## Development & Testing
 
-From the repository root, enter the development shell to use Python with
-`tomli-w` and the Python, Nix and workflow linters. For example, run the
-headless tests directly:
+From the repository root, run the full local suite, including the GTK4 test under Xvfb.
 
 ```bash
-nix develop
-PYTHONPATH=src:tests:tests/fixtures python3 -m unittest -v test_cli test_i18n test_fabric test_transaction
+nix flake check --no-update-lock-file --print-build-logs
 ```
 
-Format the Nix files and run all checks, including the GTK4 test under Xvfb:
-
-```bash
-nix fmt
-nix flake check
-```
+Use `nix develop --no-update-lock-file` for Python with `tomli-w` and the linters.
+See [CI and local checks](docs/engineering/ci.md) for individual checks, headless tests and Ubuntu package testing.
+The [Python](docs/engineering/python.md) and [Nix](docs/engineering/nix.md) guides cover design and review.
 
 ## License
 
